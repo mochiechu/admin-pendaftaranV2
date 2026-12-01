@@ -32,7 +32,6 @@
       if (!input) return;
       var show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      toggle.textContent = show ? 'Sembunyikan' : 'Tampilkan';
       toggle.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
       toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
     });

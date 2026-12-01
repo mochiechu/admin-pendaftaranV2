@@ -45,7 +45,12 @@ layout_start('Akun Admin', 'admins');
           <label for="new-password">Password</label>
           <div class="password-control">
             <input id="new-password" name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
-            <button type="button" class="btn ghost password-toggle" data-password-toggle="new-password" aria-label="Tampilkan password" aria-pressed="false">Tampilkan</button>
+            <button type="button" class="btn ghost password-toggle" data-password-toggle="new-password" aria-label="Tampilkan password" aria-pressed="false">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+                <path class="eye-slash" d="m3 3 18 18"/>
+              </svg>
+            </button>
           </div>
         </div>
         <button type="submit" class="btn">Tambah akun</button>

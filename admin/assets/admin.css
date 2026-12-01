@@ -137,7 +137,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow
 .field { margin-bottom: 18px; }
 .password-control { display: flex; align-items: stretch; gap: 8px; }
 .password-control input { min-width: 0; flex: 1; }
-.password-toggle { padding: 8px 12px; font-size: .78rem; }
+.password-toggle { width: 44px; min-width: 44px; padding: 8px; }
+.password-toggle .eye-slash { display: none; }
+.password-toggle[aria-pressed="true"] .eye-slash { display: block; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px;
   border: 2px solid var(--ink); border-radius: 4px; background: var(--ink); color: #fff;
