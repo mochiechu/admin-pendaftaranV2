@@ -30,3 +30,4 @@ with check (status = 'Baru' and notes is null);
 
 -- Panel admin membaca/mengubah data lewat SUPABASE_SERVICE_ROLE_KEY di server
 -- (melewati RLS). Tabel tetap tidak bisa dibaca oleh anon.
+grant select, update, delete on table public.umkm_registrations to service_role;

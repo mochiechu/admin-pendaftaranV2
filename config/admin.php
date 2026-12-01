@@ -135,8 +135,11 @@ function admin_error_hint(Throwable $e): string
     if (strpos($m, '42703') !== false) {
         return 'Kolom "status" / "notes" belum ada di tabel. Jalankan supabase-admin.sql di Supabase SQL Editor.';
     }
-    if ($e->getCode() === 401 || $e->getCode() === 403) {
-        return 'Supabase menolak akses. Pastikan SUPABASE_SERVICE_ROLE_KEY benar (bukan anon/publishable key).';
+    if ($e->getCode() === 401) {
+        return 'Supabase menolak API key. Pastikan SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY berasal dari project yang sama dan gunakan service_role/secret key, bukan anon/publishable key.';
+    }
+    if ($e->getCode() === 403) {
+        return 'Supabase menolak izin panel. Pastikan memakai service_role/secret key dari project yang sama, lalu jalankan supabase-admin.sql untuk memberi izin akses tabel.';
     }
     return 'Data belum dapat dimuat dari Supabase. Periksa koneksi dan konfigurasi, lalu muat ulang halaman.';
 }

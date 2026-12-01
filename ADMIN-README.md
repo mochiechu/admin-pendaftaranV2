@@ -18,7 +18,7 @@ Formulir publik berada di proyek terpisah. Panel dan formulir harus menggunakan 
 
 ### 1. Tambah kolom di Supabase
 Buka **SQL Editor** lalu jalankan `admin-pendaftaran/supabase-admin.sql` (setelah `supabase.sql`).
-Ini menambah kolom `status` dan `notes`, serta mengetatkan kebijakan insert formulir publik agar pengunjung tidak bisa mengisi status/catatan sendiri.
+Ini menambah kolom `status` dan `notes`, memberi izin baca/ubah/hapus hanya kepada role server `service_role`, serta mengetatkan kebijakan insert formulir publik agar pengunjung tidak bisa mengisi status/catatan sendiri.
 
 ### 2. Ambil kunci server
 Supabase > Project Settings > API: salin **service_role** key (atau **secret** key format baru `sb_secret_...`).
