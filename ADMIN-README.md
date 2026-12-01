@@ -8,6 +8,7 @@ Formulir publik berada di proyek terpisah. Panel dan formulir harus menggunakan 
 
 ## Fitur
 - **Login aman**: password di-hash, token CSRF, sesi `HttpOnly`/`SameSite`, kunci 15 menit setelah 5 kali salah, keluar otomatis setelah 2 jam tidak aktif.
+- **Akun admin**: tambah dan hapus akun login tambahan dari menu "Akun Admin"; password disimpan sebagai hash. Akun server yang diatur melalui environment tetap menjadi akses pemulihan.
 - **Dashboard**: total, hari ini, 7 hari terakhir, jumlah "perlu dihubungi", grafik 14 hari, status tindak lanjut, jenis usaha teratas, kepemilikan domain, 6 pendaftar terbaru.
 - **Daftar pendaftar**: cari (nama, usaha, telepon, email, domain), filter status / domain / rentang tanggal, urutkan, 15 data per halaman.
 - **Detail pendaftar**: tombol WhatsApp / telepon / email, ubah status (Baru, Dihubungi, Diproses, Selesai, Batal), catatan internal, hapus.
@@ -19,6 +20,7 @@ Formulir publik berada di proyek terpisah. Panel dan formulir harus menggunakan 
 ### 1. Tambah kolom di Supabase
 Buka **SQL Editor** lalu jalankan `admin-pendaftaran/supabase-admin.sql` (setelah `supabase.sql`).
 Ini menambah kolom `status` dan `notes`, memberi izin baca/ubah/hapus hanya kepada role server `service_role`, serta mengetatkan kebijakan insert formulir publik agar pengunjung tidak bisa mengisi status/catatan sendiri.
+Skrip yang sama juga menyiapkan tabel `admin_users` untuk akun login tambahan; jalankan ulang skrip setelah mengambil versi terbaru.
 
 ### 2. Ambil kunci server
 Supabase > Project Settings > API: salin **service_role** key (atau **secret** key format baru `sb_secret_...`).
@@ -58,6 +60,8 @@ Jika percobaan sebelumnya sudah mencapai batas, login dapat terkunci sementara s
 
 ### 5. Buka alamat panel di atas dan masuk.
 
+Setelah login, menu **Akun Admin** dapat digunakan untuk membuat login tambahan dan menghapusnya. Username harus 3–32 karakter (huruf, angka, `.`, `_`, `-`) dan password minimal 10 karakter. Jangan hapus akun yang sedang digunakan; akun terakhir juga tidak dapat dihapus jika akun pemulihan server belum dikonfigurasi.
+
 ## Lokasi berkas panel
 ```
 admin-pendaftaran/admin/
@@ -65,6 +69,8 @@ admin-pendaftaran/admin/
   registrations.php  daftar, cari, filter
   registration.php   detail + tindak lanjut
   actions.php        ubah status / hapus (POST + CSRF)
+  users.php          daftar / tambah akun admin
+  users-actions.php  tambah / hapus akun admin (POST + CSRF)
   export.php         ekspor CSV
   login.php  logout.php  bootstrap.php  layout.php
   assets/admin.css  assets/admin.js

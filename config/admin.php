@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Kunci service_role melewati RLS, jadi jangan pernah dikirim ke browser.
 
 const REG_TABLE = 'umkm_registrations';
+const ADMIN_USERS_TABLE = 'admin_users';
 const REG_STATUSES = ['Baru', 'Dihubungi', 'Diproses', 'Selesai', 'Batal'];
 const REG_SORTS = [
     'newest'   => 'created_at.desc,id.desc',
@@ -41,20 +42,23 @@ function admin_config(): array
 }
 
 /**
- * Permintaan ke tabel pendaftaran lewat PostgREST.
+ * Permintaan ke tabel panel admin yang diizinkan lewat PostgREST.
  * @return array{status:int,total:?int,data:array}
  */
-function supabase_admin(string $method, array $params = [], ?array $body = null, array $prefer = []): array
+function supabase_admin(string $method, array $params = [], ?array $body = null, array $prefer = [], string $table = REG_TABLE): array
 {
     $c = admin_config();
     if ($c['url'] === '' || $c['key'] === '') {
         throw new RuntimeException('CONFIG: SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum diatur.');
     }
+    if (!in_array($table, [REG_TABLE, ADMIN_USERS_TABLE], true)) {
+        throw new InvalidArgumentException('Tabel Supabase tidak valid.');
+    }
     if (!function_exists('curl_init')) {
         throw new RuntimeException('PHP cURL belum aktif.');
     }
 
-    $url = $c['url'] . '/rest/v1/' . REG_TABLE
+    $url = $c['url'] . '/rest/v1/' . $table
         . ($params ? '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986) : '');
 
     $headers = ['apikey: ' . $c['key'], 'Accept: application/json', 'Content-Type: application/json'];
@@ -131,6 +135,9 @@ function admin_error_hint(Throwable $e): string
     $m = $e->getMessage();
     if (strpos($m, 'CONFIG:') === 0) {
         return 'Konfigurasi belum lengkap: atur SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY (lihat ADMIN-README.md).';
+    }
+    if (strpos($m, 'PGRST205') !== false && strpos($m, ADMIN_USERS_TABLE) !== false) {
+        return 'Tabel akun admin belum tersedia. Jalankan supabase-admin.sql di Supabase SQL Editor.';
     }
     if (strpos($m, '42703') !== false) {
         return 'Kolom "status" / "notes" belum ada di tabel. Jalankan supabase-admin.sql di Supabase SQL Editor.';

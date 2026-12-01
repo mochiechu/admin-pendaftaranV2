@@ -41,6 +41,7 @@ function layout_start(string $title, string $active): void
     $nav = [
         'dash' => ['index.php', 'Dashboard', 'grid'],
         'regs' => ['registrations.php', 'Pendaftar', 'users'],
+        'admins' => ['users.php', 'Akun Admin', 'users'],
     ];
     layout_head($title);
     ?>

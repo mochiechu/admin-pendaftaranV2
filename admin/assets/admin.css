@@ -135,6 +135,9 @@ input[type=text], input[type=password], input[type=search], input[type=date], se
 textarea { resize: vertical; min-height: 110px; }
 input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(0,0,0,.12); }
 .field { margin-bottom: 18px; }
+.password-control { display: flex; align-items: stretch; gap: 8px; }
+.password-control input { min-width: 0; flex: 1; }
+.password-toggle { padding: 8px 12px; font-size: .78rem; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px;
   border: 2px solid var(--ink); border-radius: 4px; background: var(--ink); color: #fff;

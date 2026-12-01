@@ -81,6 +81,9 @@ function require_login(): void
         session_destroy();
         redirect('login.php?expired=1');
     }
+    if (empty($_SESSION['admin_username'])) {
+        $_SESSION['admin_username'] = admin_config()['user'];
+    }
     $_SESSION['last'] = time();
 }
 
