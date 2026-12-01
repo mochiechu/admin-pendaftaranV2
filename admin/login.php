@@ -12,6 +12,8 @@ const LOGIN_WINDOW = 900; // 15 menit
 
 $cfg = admin_config();
 $lockFile = sys_get_temp_dir() . '/seh_admin_' . sha1(client_ip()) . '.json';
+$hashInfo = $cfg['hash'] !== '' ? password_get_info($cfg['hash']) : [];
+$configured = $cfg['hash'] !== '' && ($hashInfo['algo'] ?? null) !== null;
 
 function throttle_load(string $f): array
 {
@@ -24,7 +26,6 @@ function throttle_load(string $f): array
 }
 
 $error = '';
-$configured = $cfg['hash'] !== '';
 $state = throttle_load($lockFile);
 
 if (isset($_GET['expired'])) {
@@ -68,7 +69,13 @@ layout_head('Masuk');
       </header>
       <form class="form-card" method="post" action="login.php" autocomplete="on">
         <?php if (!$configured): ?>
-          <div class="notice error" role="alert">ADMIN_PASSWORD_HASH belum diatur di server. Lihat ADMIN-README.md.</div>
+          <div class="notice error" role="alert">
+            <?php if ($cfg['hash'] === ''): ?>
+              ADMIN_PASSWORD_HASH belum diatur. Atur variabel server atau admin_hash di config/secrets.php; lihat ADMIN-README.md.
+            <?php else: ?>
+              ADMIN_PASSWORD_HASH bukan hash password yang valid. Buat hash baru mengikuti ADMIN-README.md.
+            <?php endif; ?>
+          </div>
         <?php elseif ($error): ?>
           <div class="notice error" role="alert"><?= h($error) ?></div>
         <?php endif; ?>

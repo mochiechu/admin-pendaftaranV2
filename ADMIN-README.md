@@ -4,7 +4,7 @@ Dashboard admin untuk melihat dan menindaklanjuti data dari formulir pendaftaran
 Tampilan mengikuti formulir (hitam-putih SEH, Oswald + Inter) dan memakai stack yang sama: PHP + Supabase REST.
 
 Alamat panel: `/admin/` (di Vercel: `https://admin-pendaftaran.vercel.app/admin/`; alamat `/` otomatis diarahkan ke sini).
-Formulir publik berada di proyek terpisah.
+Formulir publik berada di proyek terpisah. Panel dan formulir harus menggunakan **Supabase project yang sama**: data formulir masuk ke tabel `umkm_registrations`, lalu dibaca panel admin melalui kunci server.
 
 ## Fitur
 - **Login aman**: password di-hash, token CSRF, sesi `HttpOnly`/`SameSite`, kunci 15 menit setelah 5 kali salah, keluar otomatis setelah 2 jam tidak aktif.
@@ -27,8 +27,10 @@ Supabase > Project Settings > API: salin **service_role** key (atau **secret** k
 > Formulir publik tetap memakai anon/publishable key seperti sebelumnya.
 
 ### 3. Buat hash password admin
+
+Password yang dimasukkan saat login adalah password asli yang Anda pilih; nilai `ADMIN_PASSWORD_HASH` harus berisi **hash**, bukan password asli. Buat hash dari terminal (jalankan dari folder proyek admin):
 ```bash
-php admin-pendaftaran/tools/hash-password.php "password-yang-kuat"
+php tools/hash-password.php "password-yang-kuat"
 ```
 Salin hasilnya (diawali `$2y$`). Gunakan password minimal 10 karakter.
 
@@ -40,11 +42,19 @@ Salin hasilnya (diawali `$2y$`). Gunakan password minimal 10 karakter.
 | `ADMIN_USERNAME` | nama pengguna admin (default `admin`) |
 | `ADMIN_PASSWORD_HASH` | hash dari langkah 3 |
 | `SESSION_SECRET` | opsional, string acak >= 32 karakter (enkripsi cookie sesi di Vercel) |
-| `FORM_URL` | opsional, alamat formulir publik untuk tautan "Lihat formulir" |
+| `FORM_URL` | alamat web/formulir utama agar panel menampilkan tautan "Lihat formulir" |
 
-- **Vercel**: Project Settings > Environment Variables, lalu redeploy. Tempel hash apa adanya.
-- **WAMP/Apache**: atur lewat `SetEnv` atau variabel lingkungan Windows. Jika memakai `.env`, beri tanda petik tunggal pada hash karena berisi karakter `$`.
-- **Alternatif lokal**: tambahkan `service_key`, `admin_user`, dan `admin_hash` pada `config/secrets.php` di root proyek (file ini sudah di-`.gitignore`). Konfigurasi admin membaca `url` dari file yang sama dengan formulir, tetapi memerlukan `service_key` terpisah untuk membaca data secara aman. Jangan mengganti `key` formulir dengan service key.
+- **Vercel**: Project Settings > Environment Variables, lalu redeploy. Isi `SUPABASE_URL` dengan URL project yang sama persis seperti web utama, tempel hash apa adanya, dan isi `FORM_URL` dengan alamat web utama.
+- **WAMP/Apache**: atur environment variables server lalu restart Apache. Pastikan PHP yang menjalankan Apache menerima variabel tersebut.
+- **Alternatif lokal**: di `config/secrets.php` pada root proyek (file ini di-`.gitignore`), pertahankan isi yang sudah ada lalu tambahkan kunci berikut:
+  ```php
+  'service_key' => 'SERVICE_ROLE_ATAU_SECRET_KEY',
+  'admin_user' => 'admin',
+  'admin_hash' => '$2y$10$GANTI_DENGAN_HASH_DARI_LANGKAH_3',
+  ```
+  Panel membaca `url` dari konfigurasi web utama dan memakai `service_key` terpisah untuk membaca data secara aman. Jangan mengganti `key` formulir dengan service key. Jika panel menampilkan pesan hash tidak valid, `admin_hash` berisi password biasa/teks yang keliru—buat hash baru dan salin seluruh hasilnya.
+
+Jika percobaan sebelumnya sudah mencapai batas, login dapat terkunci sementara selama 15 menit. Setelah konfigurasi diperbaiki, tunggu periode tersebut sebelum mencoba lagi.
 
 ### 5. Buka alamat panel di atas dan masuk.
 
