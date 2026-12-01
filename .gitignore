@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+config/secrets.php
+admin/secrets.php
+.vercel
+vendor/
+*.zip

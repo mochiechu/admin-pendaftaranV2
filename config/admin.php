@@ -25,7 +25,10 @@ function admin_config(): array
     );
     $pick = function (string $env, string $key, string $default = '') use ($secrets): string {
         $v = getenv($env);
-        return ($v !== false && $v !== '') ? $v : (string) ($secrets[$key] ?? $default);
+        if ($v === false || $v === '') {
+            $v = $_SERVER[$env] ?? $_ENV[$env] ?? false;
+        }
+        return (is_string($v) && $v !== '') ? $v : (string) ($secrets[$key] ?? $default);
     };
 
     return [
@@ -33,6 +36,7 @@ function admin_config(): array
         'key'  => $pick('SUPABASE_SERVICE_ROLE_KEY', 'service_key'),
         'user' => $pick('ADMIN_USERNAME', 'admin_user', 'admin'),
         'hash' => $pick('ADMIN_PASSWORD_HASH', 'admin_hash'),
+        'form' => $pick('FORM_URL', 'form_url'), // opsional: tautan "Lihat formulir"
     ];
 }
 

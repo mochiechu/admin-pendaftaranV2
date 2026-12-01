@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+vendor
+*.md
+*.zip
+*.sql
+.env
+.env.*
+secrets.php

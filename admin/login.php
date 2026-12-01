@@ -11,7 +11,7 @@ const LOGIN_MAX_FAILS = 5;
 const LOGIN_WINDOW = 900; // 15 menit
 
 $cfg = admin_config();
-$lockFile = sys_get_temp_dir() . '/seh_admin_' . sha1((string) ($_SERVER['REMOTE_ADDR'] ?? 'x')) . '.json';
+$lockFile = sys_get_temp_dir() . '/seh_admin_' . sha1(client_ip()) . '.json';
 
 function throttle_load(string $f): array
 {
@@ -61,7 +61,7 @@ layout_head('Masuk');
   <main class="login-page">
     <div class="card login-card">
       <header class="hero">
-        <img class="logo" src="../../public/assets/logo.jpg" alt="Logo Supporter Entrepreneur Hub">
+        <img class="logo" src="../public/assets/logo.jpg" alt="Logo Supporter Entrepreneur Hub">
         <p class="eyebrow">Supporter Entrepreneur Hub</p>
         <h1>Admin Panel</h1>
         <p class="muted">Masuk untuk mengelola data pendaftar.</p>

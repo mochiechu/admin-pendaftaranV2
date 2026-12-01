@@ -22,6 +22,9 @@ session_name('seh_admin');
 session_set_cookie_params([
     'lifetime' => 0, 'path' => '/', 'secure' => $isHttps, 'httponly' => true, 'samesite' => 'Lax',
 ]);
+// Vercel: sesi tanpa server (aktif otomatis hanya di Vercel)
+require_once __DIR__ . '/vercel-session.php';
+vercel_session_boot();
 session_start();
 
 function h($v): string

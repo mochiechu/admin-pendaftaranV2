@@ -3,9 +3,8 @@
 Dashboard admin untuk melihat dan menindaklanjuti data dari formulir pendaftaran.
 Tampilan mengikuti formulir (hitam-putih SEH, Oswald + Inter) dan memakai stack yang sama: PHP + Supabase REST.
 
-Alamat panel: `/admin-pendaftaran/admin/`. Untuk WAMP dengan folder proyek ini:
-`http://localhost/pendaftaran-umkm-php-supabase/admin-pendaftaran/admin/`.
-Formulir publik tetap berada di `/public/`.
+Alamat panel: `/admin/` (di Vercel: `https://admin-pendaftaran.vercel.app/admin/`; alamat `/` otomatis diarahkan ke sini).
+Formulir publik berada di proyek terpisah.
 
 ## Fitur
 - **Login aman**: password di-hash, token CSRF, sesi `HttpOnly`/`SameSite`, kunci 15 menit setelah 5 kali salah, keluar otomatis setelah 2 jam tidak aktif.
@@ -40,6 +39,8 @@ Salin hasilnya (diawali `$2y$`). Gunakan password minimal 10 karakter.
 | `SUPABASE_SERVICE_ROLE_KEY` | kunci dari langkah 2 |
 | `ADMIN_USERNAME` | nama pengguna admin (default `admin`) |
 | `ADMIN_PASSWORD_HASH` | hash dari langkah 3 |
+| `SESSION_SECRET` | opsional, string acak >= 32 karakter (enkripsi cookie sesi di Vercel) |
+| `FORM_URL` | opsional, alamat formulir publik untuk tautan "Lihat formulir" |
 
 - **Vercel**: Project Settings > Environment Variables, lalu redeploy. Tempel hash apa adanya.
 - **WAMP/Apache**: atur lewat `SetEnv` atau variabel lingkungan Windows. Jika memakai `.env`, beri tanda petik tunggal pada hash karena berisi karakter `$`.
@@ -67,3 +68,8 @@ admin-pendaftaran/supabase-admin.sql
 - Hapus `api/check-ssl.php`, `api/test-connection.php`, dan `api/test-supabase.php` dari server produksi. Berkas ini hanya untuk pengujian dan bisa dibuka publik jika ikut ter-deploy.
 - Jangan membagikan `config/secrets.php` atau zip proyek yang berisi berkas itu.
 - Di Vercel dengan lebih dari satu instance container, sesi disimpan di berkas lokal sehingga bisa sesekali meminta login ulang. Untuk trafik admin yang kecil ini jarang terjadi.
+
+## Deploy di Vercel
+- `vercel.json` + `api/index.php` menjalankan PHP lewat runtime `vercel-php` dan melayani semua URL (PHP + file statis). Folder `config/`, `tools/`, serta `bootstrap.php`, `layout.php`, dan `vercel-session.php` tidak bisa dibuka lewat URL.
+- Di Vercel sesi disimpan terenkripsi di cookie (`admin/vercel-session.php`), bukan di berkas, sehingga login tetap awet antar-instance. Di WAMP/Apache lokal sesi PHP biasa tetap dipakai.
+- Setelah mengubah Environment Variables, lakukan Redeploy.

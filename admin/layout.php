@@ -26,7 +26,7 @@ function layout_head(string $title): void
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title><?= h($title) ?> — Admin SEH</title>
-  <link rel="icon" href="../../public/assets/logo.jpg">
+  <link rel="icon" href="../public/assets/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -47,21 +47,23 @@ function layout_start(string $title, string $active): void
 <body>
   <header class="mtop">
     <button class="menu-btn" id="menu-btn" type="button" aria-controls="side" aria-expanded="false" aria-label="Buka menu"><?= icon('menu') ?></button>
-    <img src="../../public/assets/logo.jpg" alt="" width="32" height="32">
+    <img src="../public/assets/logo.jpg" alt="" width="32" height="32">
     <b>Admin SEH</b>
   </header>
   <div class="scrim" id="scrim" hidden></div>
   <div class="shell">
     <aside class="side" id="side">
       <div class="brand">
-        <img src="../../public/assets/logo.jpg" alt="Logo Supporter Entrepreneur Hub">
+        <img src="../public/assets/logo.jpg" alt="Logo Supporter Entrepreneur Hub">
         <div><b>Admin Panel</b><small>Supporter Entrepreneur Hub</small></div>
       </div>
       <nav class="nav" aria-label="Menu utama">
         <?php foreach ($nav as $key => [$href, $label, $ic]): ?>
           <a href="<?= h($href) ?>"<?= $active === $key ? ' class="on" aria-current="page"' : '' ?>><?= icon($ic) . h($label) ?></a>
         <?php endforeach; ?>
-        <a href="../../public/index.php" target="_blank" rel="noopener"><?= icon('ext') ?>Lihat formulir</a>
+        <?php $formUrl = admin_config()['form']; if (preg_match('#^https?://#i', $formUrl)): ?>
+          <a href="<?= h($formUrl) ?>" target="_blank" rel="noopener noreferrer"><?= icon('ext') ?>Lihat formulir</a>
+        <?php endif; ?>
       </nav>
       <form class="side-foot" method="post" action="logout.php">
         <?= csrf_field() ?>
